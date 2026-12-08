@@ -81,8 +81,8 @@ function sfx(f,d=0.12,type='sine',v=0.15,slide=0){
 function vib(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
 function minDim(z){return Math.min(z.w,z.h)}
 function spawn(z){
-  const base=Math.max(34,Math.min(70,minDim(z)*0.17));
-  const r=base*(0.6+Math.random()*0.75);
+  const base=Math.max(28,Math.min(46,minDim(z)*0.11));
+  const r=base*(0.6+Math.random()*0.8);
   const roll=Math.random();
   let kind='n';
   if(roll<0.08)kind='gold';else if(roll<0.15)kind='bomb';
@@ -174,13 +174,7 @@ function drawBubble(b){
   if(b.kind!=='n'){ctx.fillStyle=b.kind==='bomb'?'#ff5050':'#7a4a00';ctx.font='900 '+(b.r*0.8)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(b.kind==='bomb'?'✖':'★',b.x,b.y+1)}
   ctx.restore();
 }
-function draw(dt){
-  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2b1d73');bg.addColorStop(1,'#12306b');
-  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
-  for(const z of zones){
-    ctx.save();ctx.beginPath();ctx.rect(z.x,z.y,z.w,z.h);ctx.clip();
-    ctx.fillStyle=z.color+'1f';ctx.fillRect(z.x,z.y,z.w,z.h);
-    // marcador
+function hud(z,dt){
     const s=Math.min(z.w,z.h);
     ctx.save();
     const cx=z.x+z.w/2,cy=z.rot?z.y+z.h*0.1:z.y+z.h*0.9;
@@ -192,6 +186,13 @@ function draw(dt){
     ctx.font='800 '+Math.min(16,s*0.06)+'px system-ui';ctx.fillStyle='#fff';ctx.globalAlpha=.85;
     ctx.fillText('JUGADOR '+(z.i+1)+(z.combo>=3&&performance.now()-z.lastPop<900?'  🔥x'+z.combo:''),0,-Math.min(46,s*0.15));
     ctx.restore();
+}
+function draw(dt){
+  const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#2b1d73');bg.addColorStop(1,'#12306b');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  for(const z of zones){
+    ctx.save();ctx.beginPath();ctx.rect(z.x,z.y,z.w,z.h);ctx.clip();
+    ctx.fillStyle=z.color+'1f';ctx.fillRect(z.x,z.y,z.w,z.h);
     if(z.bump)z.bump=Math.max(0,z.bump-dt*5);
     if(z.ripple){z.ripple=z.ripple.filter(r=>(r.t+=dt)<0.35);for(const r of z.ripple){ctx.beginPath();ctx.arc(r.x,r.y,10+r.t*90,0,6.283);ctx.strokeStyle='rgba(255,255,255,'+(0.5-r.t*1.4)+')';ctx.lineWidth=2;ctx.stroke()}}
     ctx.restore();
@@ -202,7 +203,8 @@ function draw(dt){
   else if(nPlayers===3){ctx.moveTo(W/3,0);ctx.lineTo(W/3,H);ctx.moveTo(2*W/3,0);ctx.lineTo(2*W/3,H)}
   else{ctx.moveTo(W/2,0);ctx.lineTo(W/2,H);ctx.moveTo(0,H/2);ctx.lineTo(W,H/2)}
   ctx.stroke();ctx.setLineDash([]);
-  for(const b of bubbles)drawBubble(b);
+  ctx.globalAlpha=.88;for(const b of bubbles)drawBubble(b);ctx.globalAlpha=1;
+  for(const z of zones)hud(z,dt);
   for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;const a=1-p.t/p.l;if(a>0){ctx.globalAlpha=a;ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill()}}
   ctx.globalAlpha=1;parts=parts.filter(p=>p.t<p.l);
   for(const p of pops){p.t+=dt;ctx.save();ctx.translate(p.x,p.y-p.t*50);ctx.rotate(p.rot);ctx.globalAlpha=Math.max(0,1-p.t*1.6);ctx.font='900 30px system-ui';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='#0009';ctx.strokeText(p.txt,0,0);ctx.fillStyle=p.col;ctx.fillText(p.txt,0,0);ctx.restore()}
